@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ajedrez 3D</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+  // Escena
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xbfd1e5);
+
+  // Cámara
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000);
+  camera.position.set(10, 15, 20);
+
+  // Render
+  const renderer = new THREE.WebGLRenderer({antialias: true});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  // Controles
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+
+  // Luz
+  const light = new THREE.DirectionalLight(0xffffff, 1);
+  light.position.set(10, 20, 10);
+  scene.add(light);
+  scene.add(new THREE.AmbientLight(0x404040, 1));
+
+  // Tablero
+  const board = new THREE.Group();
+  const squareSize = 1;
+  for (let x = 0; x < 8; x++) {
+    for (let z = 0; z < 8; z++) {
+      const color = (x + z) % 2 === 0 ? 0xffffff : 0x000000;
+      const square = new THREE.Mesh(
+        new THREE.BoxGeometry(squareSize, 0.2, squareSize),
+        new THREE.MeshStandardMaterial({color: color})
+      );
+      square.position.set(x - 3.5, 0, z - 3.5);
+      board.add(square);
+    }
+  }
+  scene.add(board);
+
+  // Funciones para crear piezas
+  function crearPeon(color) {
+    const material = new THREE.MeshStandardMaterial({color});
+    const group = new THREE.Group();
+
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 0.2, 32), material);
+    group.add(base);
+
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.6, 32), material);
+    body.position.y = 0.4;
+    group.add(body);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 32), material);
+    head.position.y = 0.9;
+    group.add(head);
+
+    return group;
+  }
+
+  function crearTorre(color) {
+    const material = new THREE.MeshStandardMaterial({color});
+    return new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1, 32), material);
+  }
+
+  function crearCaballo(color) {
+    const material = new THREE.MeshStandardMaterial({color});
+    return new THREE.Mesh(new THREE.BoxGeometry(0.6, 1, 0.3), material);
+  }
+
+  function crearAlfil(color) {
+    const material = new THREE.MeshStandardMaterial({color});
+    return new THREE.Mesh(new THREE.ConeGeometry(0.3, 1, 32), material);
+  }
+
+  function crearReina(color) {
+    const material = new THREE.MeshStandardMaterial({color});
+    return new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 1.2, 32), material);
+  }
+
+  function crearRey(color) {
+    const material = new THREE.MeshStandardMaterial({color});
+    return new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 1.4, 32), material);
+  }
+
+  // Colocar piezas
+  function colocarPiezas(color, zFilaPeon, zFilaMayor) {
+    const piezas = [];
+
+    // Peones
+    for (let x = 0; x < 8; x++) {
+      const peon = crearPeon(color);
+      peon.position.set(x - 3.5, 0.1, zFilaPeon - 3.5);
+      scene.add(peon);
+      piezas.push(peon);
+    }
+
+    // Torres
+    const torre1 = crearTorre(color);
+    torre1.position.set(-3.5, 0.5, zFilaMayor - 3.5);
+    scene.add(torre1);
+    piezas.push(torre1);
+
+    const torre2 = crearTorre(color);
+    torre2.position.set(3.5, 0.5, zFilaMayor - 3.5);
+    scene.add(torre2);
+    piezas.push(torre2);
+
+    // Caballos
+    const caballo1 = crearCaballo(color);
+    caballo1.position.set(-2.5, 0.5, zFilaMayor - 3.5);
+    scene.add(caballo1);
+    piezas.push(caballo1);
+
+    const caballo2 = crearCaballo(color);
+    caballo2.position.set(2.5, 0.5, zFilaMayor - 3.5);
+    scene.add(caballo2);
+    piezas.push(caballo2);
+
+    // Alfiles
+    const alfil1 = crearAlfil(color);
+    alfil1.position.set(-1.5, 0.5, zFilaMayor - 3.5);
+    scene.add(alfil1);
+    piezas.push(alfil1);
+
+    const alfil2 = crearAlfil(color);
+    alfil2.position.set(1.5, 0.5, zFilaMayor - 3.5);
+    scene.add(alfil2);
+    piezas.push(alfil2);
+
+    // Reina
+    const reina = crearReina(color);
+    reina.position.set(-0.5, 0.7, zFilaMayor - 3.5);
+    scene.add(reina);
+    piezas.push(reina);
+
+    // Rey
+    const rey = crearRey(color);
+    rey.position.set(0.5, 0.8, zFilaMayor - 3.5);
+    scene.add(rey);
+    piezas.push(rey);
+  }
+
+  // Blancas
+  colocarPiezas(0xffffff, 1, 0);
+
+  // Negras
+  colocarPiezas(0x111111, 6, 7);
+
+  // Animación
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // Resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
+</body>
+</html>
